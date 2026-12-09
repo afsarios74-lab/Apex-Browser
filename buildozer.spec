@@ -35,7 +35,11 @@ android.ndk = 25b
 android.gradle_dependencies = androidx.webkit:webkit:1.8.0
 android.enable_androidx = True
 
-android.archs = arm64-v8a, armeabi-v7a
+# Building a single architecture keeps compile time and disk usage well
+# inside the CI runner's limits. arm64-v8a covers essentially every phone
+# sold since ~2017. Add ", armeabi-v7a" back only if you specifically need
+# to support very old 32-bit-only devices.
+android.archs = arm64-v8a
 
 [buildozer]
 log_level = 2
