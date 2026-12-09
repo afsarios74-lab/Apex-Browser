@@ -24,30 +24,32 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             git zip unzip openjdk-17-jdk python3-pip autoconf libtool \
-            pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev \
-            libtinfo5 cmake libffi-dev libssl-dev build-essential \
-            ccache automake
+            pkg-config zlib1g-dev libncurses-dev libtinfo-dev \
+            cmake libffi-dev libssl-dev build-essential ccache automake \
+            libltdl-dev
+
+      - name: Install buildozer and Cython
+        run: |
+          pip install --upgrade pip
+          pip install buildozer==1.5.0 cython==0.29.36
 
       - name: Cache buildozer global directory (Android SDK/NDK)
         uses: actions/cache@v4
         with:
           path: |
             ~/.buildozer
-            ~/.gradle
+            .buildozer
           key: buildozer-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
             buildozer-
 
       - name: Build APK with buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          command: buildozer android debug
-          buildozer_version: stable
+        run: |
+          yes | buildozer -v android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: apex-creator-browser-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
           if-no-files-found: error
